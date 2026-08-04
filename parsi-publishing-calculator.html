@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Parsi Publishing Calculator</title>
+<style>
+  :root {
+    --bg: #0f1115;
+    --panel: #171a21;
+    --panel-2: #1e222b;
+    --border: #2a2f3a;
+    --text: #e8eaed;
+    --text-dim: #9aa1ac;
+    --accent: #6ee7b7;
+    --accent-2: #34d399;
+    --danger: #f87171;
+    --warn: #fbbf24;
+    --input-bg: #10131a;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding: 32px 16px 80px;
+  }
+  .wrap { max-width: 920px; margin: 0 auto; }
+  header { margin-bottom: 28px; }
+  h1 {
+    font-size: 26px;
+    font-weight: 700;
+    margin: 0 0 4px;
+    letter-spacing: -0.02em;
+  }
+  h1 span { color: var(--accent); }
+  .subtitle { color: var(--text-dim); font-size: 14px; margin: 0; }
+
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+  .panel h2 {
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-dim);
+    margin: 0 0 14px;
+    font-weight: 600;
+  }
+
+  .song-title-control { margin-bottom: 18px; }
+  .song-title-control label {
+    display: block;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-dim);
+    margin-bottom: 6px;
+    font-weight: 600;
+  }
+  .song-title-control input { max-width: 440px; }
+
+  .cut-control {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .cut-control label { font-size: 13px; color: var(--text-dim); }
+  .cut-control input {
+    width: 70px;
+    text-align: center;
+  }
+
+  table { width: 100%; border-collapse: collapse; }
+  thead th {
+    text-align: left;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-dim);
+    padding: 8px 8px;
+    border-bottom: 1px solid var(--border);
+    font-weight: 600;
+  }
+  tbody td {
+    padding: 6px 8px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+  tbody tr:last-child td { border-bottom: none; }
+
+  input[type="text"], input[type="number"] {
+    background: var(--input-bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 7px;
+    padding: 8px 10px;
+    font-size: 14px;
+    width: 100%;
+  }
+  input[type="text"]:focus, input[type="number"]:focus {
+    outline: none;
+    border-color: var(--accent-2);
+  }
+  .col-name { width: 26%; }
+  .col-code { width: 18%; }
+  .col-pct { width: 14%; }
+  .col-signed { width: 12%; text-align: center; }
+  .col-remove { width: 8%; text-align: center; }
+
+  .checkbox-wrap { display: flex; justify-content: center; }
+  input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--accent-2);
+    cursor: pointer;
+  }
+
+  .remove-btn {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    border-radius: 6px;
+    width: 28px;
+    height: 28px;
+    cursor: pointer;
+    font-size: 14px;
+    line-height: 1;
+  }
+  .remove-btn:hover { color: var(--danger); border-color: var(--danger); }
+
+  .row-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 14px;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  button.primary, button.secondary, button.ghost {
+    font-size: 13.5px;
+    font-weight: 600;
+    padding: 9px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    border: 1px solid transparent;
+  }
+  button.primary {
+    background: var(--accent-2);
+    color: #06120c;
+  }
+  button.primary:hover { background: var(--accent); }
+  button.secondary {
+    background: var(--panel-2);
+    color: var(--text);
+    border-color: var(--border);
+  }
+  button.secondary:hover { border-color: var(--accent-2); }
+  button.ghost {
+    background: transparent;
+    color: var(--text-dim);
+    border-color: var(--border);
+  }
+  button.ghost:hover { color: var(--danger); border-color: var(--danger); }
+  button.sm { padding: 6px 10px; font-size: 12px; }
+
+  .total-line {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 10px;
+    font-size: 13px;
+    color: var(--text-dim);
+  }
+  .total-line strong { color: var(--text); }
+  .total-line.ok strong { color: var(--accent); }
+  .total-line.bad strong { color: var(--danger); }
+
+  .results-table th, .results-table td { font-size: 14px; }
+  .badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 20px;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  .badge.signed { background: rgba(110,231,183,0.15); color: var(--accent); }
+  .badge.unsigned { background: rgba(154,161,172,0.15); color: var(--text-dim); }
+  .badge.parsi-badge { background: rgba(110,231,183,0.22); color: var(--accent); }
+
+  .coastpanoply-row td { background: rgba(110,231,183,0.06); font-weight: 600; }
+
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-top: 16px;
+  }
+  .summary-card {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+  }
+  .summary-card .label {
+    font-size: 12px;
+    color: var(--text-dim);
+    margin-bottom: 6px;
+  }
+  .summary-card .value {
+    font-size: 22px;
+    font-weight: 700;
+  }
+  .summary-card.parsi .value { color: var(--accent); }
+
+  .results-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 18px;
+  }
+
+  .empty-note {
+    color: var(--text-dim);
+    font-size: 13px;
+    text-align: center;
+    padding: 20px 0;
+  }
+
+  .saved-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .saved-chip {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 5px 10px;
+    font-size: 12.5px;
+    color: var(--text-dim);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .saved-chip b { color: var(--text); }
+  .saved-chip button {
+    background: none;
+    border: none;
+    color: var(--text-dim);
+    cursor: pointer;
+    font-size: 12px;
+    padding: 0;
+  }
+  .saved-chip button:hover { color: var(--danger); }
+
+  .song-card {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+  .song-card-title { font-weight: 600; font-size: 14px; }
+  .song-card-meta { font-size: 12px; color: var(--text-dim); margin-top: 2px; }
+  .song-card-actions { display: flex; gap: 6px; }
+
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--panel-2);
+    border: 1px solid var(--accent-2);
+    color: var(--text);
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-size: 13px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+  }
+  .toast.show { opacity: 1; }
+
+  footer {
+    text-align: center;
+    color: var(--text-dim);
+    font-size: 12px;
+    margin-top: 30px;
+  }
+
+  .panel-header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+  .panel-header-row h2 { margin: 0; }
+  .sync-badge {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--accent);
+    background: rgba(110,231,183,0.12);
+    border: 1px solid rgba(110,231,183,0.3);
+    padding: 3px 8px;
+    border-radius: 20px;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  .banner {
+    border: 1px solid var(--warn);
+  }
+  .banner strong { color: var(--warn); }
+  .banner code {
+    background: var(--input-bg);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 12.5px;
+    color: var(--accent);
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Parsi <span>Publishing Calculator</span></h1>
+    <p class="subtitle">Split songwriter percentages and apply Parsi's cut for signed authors.</p>
+  </header>
+
+  <div class="panel banner" id="connectionBanner" style="display:none;">
+    <strong>Backend not connected</strong>
+    <p class="subtitle" style="margin-top:6px;">Saved authors and saved songs won't sync for your team until a Supabase project is connected. Edit <code>SUPABASE_URL</code> and <code>SUPABASE_ANON_KEY</code> near the top of the script.</p>
+  </div>
+
+  <div class="panel">
+    <h2>Song Split</h2>
+
+    <div class="song-title-control">
+      <label for="songTitle">Song Title</label>
+      <input type="text" id="songTitle" placeholder="e.g. Midnight Drive">
+    </div>
+
+    <div class="cut-control">
+      <label for="cutRate">Parsi cut on signed authors</label>
+      <input type="number" id="cutRate" value="30" min="0" max="100" step="0.1">
+      <span style="color:var(--text-dim); font-size:13px;">%</span>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th class="col-name">Author</th>
+          <th class="col-code">IPI</th>
+          <th class="col-pct">Split %</th>
+          <th class="col-signed">Signed w/ Parsi</th>
+          <th class="col-remove"></th>
+        </tr>
+      </thead>
+      <tbody id="authorRows"></tbody>
+    </table>
+    <div class="total-line" id="inputTotalLine">
+      Total split: <strong id="inputTotal">0%</strong>
+    </div>
+    <div class="row-actions">
+      <button class="secondary" id="addRowBtn">+ Add Author</button>
+      <div style="display:flex; gap:10px;">
+        <button class="ghost" id="clearBtn">Clear All</button>
+        <button class="primary" id="calcBtn">Calculate</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel" id="resultsPanel" style="display:none;">
+    <h2>Results</h2>
+    <p class="subtitle" id="resultsSubtitle" style="margin-bottom:14px;"></p>
+    <table class="results-table">
+      <thead>
+        <tr>
+          <th>Author</th>
+          <th>IPI</th>
+          <th>Original %</th>
+          <th>Status</th>
+          <th>Parsi Cut</th>
+          <th>New Author %</th>
+        </tr>
+      </thead>
+      <tbody id="resultsRows"></tbody>
+    </table>
+
+    <div class="summary-grid">
+      <div class="summary-card parsi">
+        <div class="label">Total to Parsi</div>
+        <div class="value" id="parsiTotal">0%</div>
+      </div>
+      <div class="summary-card">
+        <div class="label">Total to Authors</div>
+        <div class="value" id="authorsTotal">0%</div>
+      </div>
+      <div class="summary-card">
+        <div class="label">Check (should be 100%)</div>
+        <div class="value" id="checkTotal">0%</div>
+      </div>
+    </div>
+
+    <div class="results-actions">
+      <button class="secondary" id="copyResultsBtn">Copy Results</button>
+      <button class="primary" id="saveSongBtn">Save Song</button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-header-row">
+      <h2>Saved Songs</h2>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <span class="sync-badge">Team synced</span>
+        <button class="ghost sm" id="refreshSongsBtn">Refresh</button>
+      </div>
+    </div>
+    <p class="subtitle" style="margin-bottom:10px;">Save a calculated song to revisit, copy, or edit later. Visible to everyone using this link.</p>
+    <div id="savedSongsList"></div>
+    <div class="empty-note" id="savedSongsEmpty">No saved songs yet.</div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-header-row">
+      <h2>Saved Authors</h2>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <span class="sync-badge">Team synced</span>
+        <button class="ghost sm" id="refreshAuthorsBtn">Refresh</button>
+      </div>
+    </div>
+    <p class="subtitle" style="margin-bottom:10px;">Author names and IPI numbers save automatically as you type, shared with your whole team. Click a chip to add them to the current song.</p>
+    <div class="saved-list" id="savedList"></div>
+    <div class="empty-note" id="savedEmpty" style="display:none;">No saved authors yet.</div>
+  </div>
+
+  <footer>Parsi Publishing Calculator &middot; shared team data via Supabase</footer>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+/* ---------- Backend connection ----------
+   1. Create a free project at https://supabase.com
+   2. Run the setup SQL (provided separately) in the SQL Editor
+   3. Paste your Project URL and anon public key below
+*/
+const SUPABASE_URL = 'https://feahzzywahwzficsdepi.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZlYWh6enl3YWh3emZpY3NkZXBpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODU4NjIxNDYsImV4cCI6MjEwMTQzODE0Nn0.f00QX7bzroxMjMNccKCW3KRiFDduPKB2kw8UECqY_N0';
+
+const BACKEND_CONNECTED = !SUPABASE_URL.includes('YOUR_') && !SUPABASE_ANON_KEY.includes('YOUR_');
+const sb = BACKEND_CONNECTED ? supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+
+const rowsBody = document.getElementById('authorRows');
+const savedList = document.getElementById('savedList');
+const savedEmpty = document.getElementById('savedEmpty');
+const toast = document.getElementById('toast');
+
+let rowId = 0;
+let lastSongData = null;
+
+function showToast(msg) {
+  toast.textContent = msg;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 1800);
+}
+
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str == null ? '' : str;
+  return div.innerHTML;
+}
+
+function round2(n) {
+  return Math.round(n * 100) / 100;
+}
+
+function makeId(prefix) {
+  return prefix + '_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+}
+
+/* ---------- Saved Authors (shared via Supabase) ---------- */
+
+let savedAuthorsCache = [];
+
+async function refreshSavedAuthors() {
+  if (!BACKEND_CONNECTED) { renderSavedList(); return; }
+  const { data, error } = await sb.from('authors').select('*').order('name', { ascending: true });
+  if (error) {
+    console.error(error);
+    showToast('Could not load team authors');
+    return;
+  }
+  savedAuthorsCache = data || [];
+  renderSavedList();
+}
+
+async function syncRow(tr) {
+  const name = tr.querySelector('.f-name').value.trim();
+  const code = tr.querySelector('.f-code').value.trim();
+  if (!name && !code) return;
+  if (!BACKEND_CONNECTED) return;
+
+  const id = tr.dataset.savedId;
+
+  if (id) {
+    const { error } = await sb.from('authors').update({ name, code }).eq('id', id);
+    if (error) { console.error(error); return; }
+    await refreshSavedAuthors();
+    return;
+  }
+
+  // Avoid creating a duplicate if this name or IPI already exists on the team
+  const existing = savedAuthorsCache.find(a =>
+    (code && a.code && a.code.toLowerCase() === code.toLowerCase()) ||
+    (!code && a.name && a.name.toLowerCase() === name.toLowerCase())
+  );
+
+  if (existing) {
+    const { error } = await sb.from('authors').update({
+      name: name || existing.name,
+      code: code || existing.code
+    }).eq('id', existing.id);
+    if (error) { console.error(error); return; }
+    tr.dataset.savedId = existing.id;
+  } else {
+    const { data, error } = await sb.from('authors').insert({ name, code }).select().single();
+    if (error) { console.error(error); return; }
+    tr.dataset.savedId = data.id;
+  }
+  await refreshSavedAuthors();
+}
+
+async function removeSavedAuthor(id) {
+  if (!BACKEND_CONNECTED) return;
+  const { error } = await sb.from('authors').delete().eq('id', id);
+  if (error) { console.error(error); showToast('Could not remove author'); return; }
+  await refreshSavedAuthors();
+}
+
+function renderSavedList() {
+  const list = savedAuthorsCache;
+  savedList.innerHTML = '';
+  savedEmpty.style.display = list.length ? 'none' : 'block';
+  list.forEach(a => {
+    const chip = document.createElement('div');
+    chip.className = 'saved-chip';
+    chip.innerHTML = `<span style="cursor:pointer" title="Add to split"><b>${escapeHtml(a.name || '(no name)')}</b>${a.code ? ' &middot; IPI ' + escapeHtml(a.code) : ''}</span> <button title="Remove">&times;</button>`;
+    chip.querySelector('span').addEventListener('click', () => {
+      addRow(a.name, a.code, '', false, a.id);
+      showToast('Added ' + (a.name || a.code));
+    });
+    chip.querySelector('button').addEventListener('click', () => removeSavedAuthor(a.id));
+    savedList.appendChild(chip);
+  });
+}
+
+/* ---------- Song Split Rows ---------- */
+
+function addRow(name = '', code = '', pct = '', signed = false, savedId = null) {
+  const id = 'row_' + (rowId++);
+  const tr = document.createElement('tr');
+  tr.id = id;
+  if (savedId) tr.dataset.savedId = savedId;
+  tr.innerHTML = `
+    <td class="col-name"><input type="text" class="f-name" placeholder="Author name" value="${escapeHtml(name)}"></td>
+    <td class="col-code"><input type="text" class="f-code" placeholder="IPI number" value="${escapeHtml(code)}"></td>
+    <td class="col-pct"><input type="number" class="f-pct" placeholder="0" min="0" max="100" step="0.01" value="${pct}"></td>
+    <td class="col-signed"><div class="checkbox-wrap"><input type="checkbox" class="f-signed" ${signed ? 'checked' : ''}></div></td>
+    <td class="col-remove"><button class="remove-btn" title="Remove author">&times;</button></td>
+  `;
+  rowsBody.appendChild(tr);
+
+  tr.querySelector('.remove-btn').addEventListener('click', () => {
+    tr.remove();
+    updateInputTotal();
+  });
+  tr.querySelector('.f-pct').addEventListener('input', updateInputTotal);
+  tr.querySelector('.f-name').addEventListener('blur', () => syncRow(tr));
+  tr.querySelector('.f-code').addEventListener('blur', () => syncRow(tr));
+  updateInputTotal();
+}
+
+function updateInputTotal() {
+  const pcts = Array.from(document.querySelectorAll('.f-pct')).map(i => parseFloat(i.value) || 0);
+  const total = pcts.reduce((a, b) => a + b, 0);
+  const el = document.getElementById('inputTotal');
+  const line = document.getElementById('inputTotalLine');
+  el.textContent = round2(total) + '%';
+  line.className = 'total-line ' + (Math.abs(total - 100) < 0.01 ? 'ok' : (total > 0 ? 'bad' : ''));
+}
+
+/* ---------- Calculate & Results ---------- */
+
+function calculate() {
+  const cutRate = parseFloat(document.getElementById('cutRate').value) || 0;
+  const rows = Array.from(rowsBody.querySelectorAll('tr'));
+  if (!rows.length) {
+    showToast('Add at least one author first');
+    return;
+  }
+
+  const results = [];
+  let parsiTotal = 0;
+  let authorsTotal = 0;
+
+  rows.forEach(tr => {
+    const name = tr.querySelector('.f-name').value.trim() || 'Unnamed';
+    const code = tr.querySelector('.f-code').value.trim();
+    const pct = parseFloat(tr.querySelector('.f-pct').value) || 0;
+    const signed = tr.querySelector('.f-signed').checked;
+
+    let cutAmount = 0;
+    let newPct = pct;
+    if (signed) {
+      cutAmount = pct * (cutRate / 100);
+      newPct = pct - cutAmount;
+    }
+    parsiTotal += cutAmount;
+    authorsTotal += newPct;
+
+    results.push({ name, code, pct, signed, cutAmount, newPct, isPublisher: false });
+  });
+
+  // Parsi's own line, representing the collected cut from signed authors
+  results.push({
+    name: 'Coastpanoply',
+    code: '',
+    pct: null,
+    signed: null,
+    cutAmount: null,
+    newPct: parsiTotal,
+    isPublisher: true
+  });
+
+  const title = document.getElementById('songTitle').value.trim();
+
+  lastSongData = { title, cutRate, results, parsiTotal, authorsTotal };
+  renderResults(lastSongData);
+}
+
+function renderResults(data) {
+  const tbody = document.getElementById('resultsRows');
+  tbody.innerHTML = '';
+
+  data.results.forEach(r => {
+    const tr = document.createElement('tr');
+    if (r.isPublisher) tr.classList.add('coastpanoply-row');
+    const statusCell = r.isPublisher
+      ? '<span class="badge parsi-badge">Parsi</span>'
+      : `<span class="badge ${r.signed ? 'signed' : 'unsigned'}">${r.signed ? 'Signed' : 'Not Signed'}</span>`;
+    tr.innerHTML = `
+      <td>${escapeHtml(r.name)}</td>
+      <td>${r.code ? escapeHtml(r.code) : '&mdash;'}</td>
+      <td>${(r.pct === null || r.pct === undefined) ? '&mdash;' : round2(r.pct) + '%'}</td>
+      <td>${statusCell}</td>
+      <td>${r.signed ? round2(r.cutAmount) + '%' : '&mdash;'}</td>
+      <td><strong>${round2(r.newPct)}%</strong></td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  document.getElementById('parsiTotal').textContent = round2(data.parsiTotal) + '%';
+  document.getElementById('authorsTotal').textContent = round2(data.authorsTotal) + '%';
+  const check = round2(data.parsiTotal + data.authorsTotal);
+  const checkEl = document.getElementById('checkTotal');
+  checkEl.textContent = check + '%';
+  checkEl.style.color = Math.abs(check - 100) < 0.01 ? 'var(--accent)' : 'var(--danger)';
+
+  document.getElementById('resultsSubtitle').textContent =
+    (data.title ? data.title : 'Untitled track') + ' · Parsi cut ' + data.cutRate + '%';
+
+  document.getElementById('resultsPanel').style.display = 'block';
+  document.getElementById('resultsPanel').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+/* ---------- Export ---------- */
+
+function buildExportText(data) {
+  const title = (data.title && data.title.trim()) ? data.title.trim().toUpperCase() : 'UNTITLED TRACK';
+  const lines = [title, ''];
+  data.results.forEach(r => {
+    lines.push(`* ${r.name} - ${r.code ? r.code : '—'} - ${round2(r.newPct)}%`);
+  });
+  return lines.join('\n');
+}
+
+function copyToClipboard(text) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(
+      () => showToast('Copied to clipboard'),
+      () => fallbackCopy(text)
+    );
+  } else {
+    fallbackCopy(text);
+  }
+}
+
+function fallbackCopy(text) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.focus();
+  ta.select();
+  try {
+    document.execCommand('copy');
+    showToast('Copied to clipboard');
+  } catch (e) {
+    showToast('Could not copy — select the text manually');
+  }
+  document.body.removeChild(ta);
+}
+
+/* ---------- Saved Songs (shared via Supabase) ---------- */
+
+let savedSongsCache = [];
+
+async function refreshSavedSongs() {
+  if (!BACKEND_CONNECTED) { renderSavedSongs(); return; }
+  const { data, error } = await sb.from('songs').select('*').order('saved_at', { ascending: false });
+  if (error) {
+    console.error(error);
+    showToast('Could not load team songs');
+    return;
+  }
+  savedSongsCache = (data || []).map(row => ({
+    id: row.id,
+    title: row.title,
+    cutRate: row.cut_rate,
+    results: row.results,
+    parsiTotal: row.parsi_total,
+    authorsTotal: row.authors_total,
+    savedAt: row.saved_at
+  }));
+  renderSavedSongs();
+}
+
+async function deleteSong(id) {
+  if (!BACKEND_CONNECTED) return;
+  const { error } = await sb.from('songs').delete().eq('id', id);
+  if (error) { console.error(error); showToast('Could not delete song'); return; }
+  await refreshSavedSongs();
+}
+
+function renderSavedSongs() {
+  const list = savedSongsCache;
+  const container = document.getElementById('savedSongsList');
+  const empty = document.getElementById('savedSongsEmpty');
+  container.innerHTML = '';
+  empty.style.display = list.length ? 'none' : 'block';
+
+  list.forEach(song => {
+    const card = document.createElement('div');
+    card.className = 'song-card';
+    const d = new Date(song.savedAt);
+    const dateStr = isNaN(d) ? '' : d.toLocaleDateString() + ' ' + d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    const authorCount = song.results.filter(r => !r.isPublisher).length;
+    card.innerHTML = `
+      <div>
+        <div class="song-card-title">${escapeHtml(song.title || 'Untitled')}</div>
+        <div class="song-card-meta">${dateStr} &middot; Parsi cut ${round2(song.parsiTotal)}% &middot; ${authorCount} author${authorCount === 1 ? '' : 's'}</div>
+      </div>
+      <div class="song-card-actions">
+        <button class="secondary sm" data-action="load">Load</button>
+        <button class="secondary sm" data-action="copy">Copy</button>
+        <button class="ghost sm" data-action="delete">Delete</button>
+      </div>
+    `;
+    card.querySelector('[data-action="load"]').addEventListener('click', () => loadSong(song));
+    card.querySelector('[data-action="copy"]').addEventListener('click', () => copyToClipboard(buildExportText(song)));
+    card.querySelector('[data-action="delete"]').addEventListener('click', () => {
+      if (confirm('Delete saved song "' + (song.title || 'Untitled') + '"? This removes it for the whole team.')) {
+        deleteSong(song.id);
+      }
+    });
+    container.appendChild(card);
+  });
+}
+
+function loadSong(song) {
+  document.getElementById('songTitle').value = song.title || '';
+  document.getElementById('cutRate').value = song.cutRate;
+  rowsBody.innerHTML = '';
+  song.results.filter(r => !r.isPublisher).forEach(r => addRow(r.name, r.code, r.pct, r.signed));
+  updateInputTotal();
+  calculate();
+  showToast('Loaded "' + (song.title || 'Untitled') + '"');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* ---------- Wiring ---------- */
+
+document.getElementById('addRowBtn').addEventListener('click', () => addRow());
+document.getElementById('calcBtn').addEventListener('click', calculate);
+document.getElementById('cutRate').addEventListener('input', () => {
+  if (document.getElementById('resultsPanel').style.display !== 'none') calculate();
+});
+document.getElementById('clearBtn').addEventListener('click', () => {
+  if (confirm('Clear all authors from the current split? Saved authors and saved songs are kept.')) {
+    rowsBody.innerHTML = '';
+    document.getElementById('songTitle').value = '';
+    document.getElementById('resultsPanel').style.display = 'none';
+    addRow();
+    updateInputTotal();
+  }
+});
+document.getElementById('copyResultsBtn').addEventListener('click', () => {
+  if (!lastSongData) return;
+  copyToClipboard(buildExportText(lastSongData));
+});
+document.getElementById('saveSongBtn').addEventListener('click', async () => {
+  if (!lastSongData) return;
+  if (!BACKEND_CONNECTED) { showToast('Connect a backend first — see the banner above'); return; }
+  const { error } = await sb.from('songs').insert({
+    title: lastSongData.title,
+    cut_rate: lastSongData.cutRate,
+    results: lastSongData.results,
+    parsi_total: lastSongData.parsiTotal,
+    authors_total: lastSongData.authorsTotal
+  });
+  if (error) { console.error(error); showToast('Could not save song'); return; }
+  await refreshSavedSongs();
+  showToast('Song saved for the team');
+});
+document.getElementById('refreshAuthorsBtn').addEventListener('click', refreshSavedAuthors);
+document.getElementById('refreshSongsBtn').addEventListener('click', refreshSavedSongs);
+
+/* ---------- Init ---------- */
+
+async function init() {
+  if (!BACKEND_CONNECTED) {
+    document.getElementById('connectionBanner').style.display = 'block';
+  } else {
+    await refreshSavedAuthors();
+    await refreshSavedSongs();
+    // Light polling so teammates' changes show up without a manual refresh
+    setInterval(() => {
+      refreshSavedAuthors();
+      refreshSavedSongs();
+    }, 20000);
+  }
+  addRow();
+  addRow();
+}
+
+init();
+</script>
+</body>
+</html>
