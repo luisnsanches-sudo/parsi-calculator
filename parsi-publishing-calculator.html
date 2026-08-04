@@ -510,7 +510,16 @@ async function refreshSavedAuthors() {
   renderSavedList();
 }
 
-async function syncRow(tr) {
+function syncRow(tr) {
+  // Chain calls per-row so two near-simultaneous blur events (name field,
+  // then IPI field) can't both read "no saved id yet" and insert two rows.
+  const prev = tr._syncChain || Promise.resolve();
+  const run = prev.then(() => doSyncRow(tr)).catch(e => console.error(e));
+  tr._syncChain = run;
+  return run;
+}
+
+async function doSyncRow(tr) {
   const name = tr.querySelector('.f-name').value.trim();
   const code = tr.querySelector('.f-code').value.trim();
   if (!name && !code) return;
